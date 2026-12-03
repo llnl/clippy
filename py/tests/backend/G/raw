@@ -14,13 +14,14 @@ METHODS = {
     "add_series": ("add a node series", {"name": {"desc": "series name", "position": 0}}),
     "raw": ("return a __clippy_type__-shaped dict", {}),
     "ping": ("return pong", {}),
+    "echo": ("return the argument", {"value": {"desc": "any value", "position": 0}}),
 }
 
 method = os.path.basename(sys.argv[0])
 desc, args = METHODS[method]
 
 if "--clippy-help" in sys.argv:
-    print(json.dumps({"method_name": method, "desc": desc, "version": "0.6.0", "args": args}))
+    print(json.dumps({"method_name": method, "desc": desc, "version": "0.7.0", "args": args}))
     sys.exit(0)
 
 if "--clippy-validate" in sys.argv:
@@ -41,5 +42,7 @@ elif method == "raw":
     out = {"returns": {"__clippy_type__": {"__module__": "clippy", "__class__": "G", "state": state}}}
 elif method == "ping":
     out = {"returns": "pong"}
+elif method == "echo":
+    out = {"returns": inp["value"]}
 
 print(json.dumps(out))
