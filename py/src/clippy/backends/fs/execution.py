@@ -23,9 +23,20 @@ from .constants import DRY_RUN_FLAG, HELP_FLAG
 def encode_clippy_json(o: Any) -> Any:
     """
     json encoder that converts jsonlogic expressions and keypaths to rules.
+
+    Any other object can make itself serializable by defining a
+    `_clippy_json(self)` method that returns a JSON-encodable value. The method
+    is looked up on the object's type, not the instance, so objects with a
+    catch-all `__getattr__` don't trigger it by accident. The returned value is
+    encoded with this same function, so it may contain jsonlogic expressions
+    or other `_clippy_json` objects.
     """
     if isinstance(o, jl.Operand):  # expression or variable
         return {"expression_type": "jsonlogic", "rule": o._prepare()}
+
+    hook = getattr(type(o), "_clippy_json", None)
+    if callable(hook):
+        return hook(o)
 
     return o
 
